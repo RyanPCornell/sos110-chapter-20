@@ -10298,7 +10298,7 @@ const ALIENS = (function () {
         const free = saucers.filter(S => !S.target && t > S.enter + 1400 && S.x > 0 && S.x < 1600);
         if (free.length) { const S = free[Math.floor(Math.random() * free.length)];
           let best = null; bldgs.forEach(b => { const d = Math.abs(b.x - S.x); if (!best || d < best.d) best = { b, d }; });
-          if (best && best.d < 260) { S.target = best.b; S.fireUntil = t + 520; if (window.SFX && SFX.zap) SFX.zap(); } }
+          if (best && best.d < 260) { S.target = best.b; S.fireUntil = t + 520; if (typeof SFX !== 'undefined' && SFX.zap) SFX.zap(); } }
       }
     }
     raf = requestAnimationFrame(frame);
@@ -10313,7 +10313,7 @@ const ALIENS = (function () {
     p.querySelectorAll('.al-o').forEach(b => b.onclick = () => { p.querySelectorAll('.al-o').forEach(x => x.classList.toggle('on', x === b)); });
   }
   function joke() {
-    flags.joke = 1; if (window.SFX && SFX.alienStop) SFX.alienStop(); if (window.SFX && SFX.scratch) SFX.scratch();
+    flags.joke = 1; if (typeof SFX !== 'undefined' && SFX.alienStop) SFX.alienStop(); if (typeof SFX !== 'undefined' && SFX.scratch) SFX.scratch();
     el.classList.add('joke');
     el.querySelectorAll('.al-pop,.al-scene,.al-tint').forEach(x => x.remove());
     const j = document.createElement('div'); j.className = 'al-joke'; j.innerHTML = '<b>Just kidding.</b><span data-al-back></span>';
@@ -10332,11 +10332,11 @@ const ALIENS = (function () {
     root.appendChild(el);
     svg = el.querySelector('.al-scene');
     city(svg.querySelector('[data-al-city]')); makeSaucers(svg.querySelector('[data-al-ufo]'));
-    if (t < 2000 && window.SFX && SFX.alien) SFX.alien(T_JOKE - t);
+    if (t < 2000 && typeof SFX !== 'undefined' && SFX.alien) SFX.alien(T_JOKE - t);
     if (t >= T_JOKE) { joke(); if (t >= T_BACK) back(); }
     cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
-  function close() { cancelAnimationFrame(raf); raf = 0; if (window.SFX && SFX.alienStop) SFX.alienStop(); if (el) { const e = el; el = null; e.classList.add('out'); setTimeout(() => e.remove(), 700); } }
+  function close() { cancelAnimationFrame(raf); raf = 0; if (typeof SFX !== 'undefined' && SFX.alienStop) SFX.alienStop(); if (el) { const e = el; el = null; e.classList.add('out'); setTimeout(() => e.remove(), 700); } }
   const isOpen = () => !!(el && el.isConnected);
   return { play, close, isOpen, TOTAL };
 })();
