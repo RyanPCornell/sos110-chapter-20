@@ -1372,6 +1372,16 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 @media(max-width:900px){.c56 .dc-board .dc-grid{grid-template-columns:1fr}}
 .c56 .al-layer{position:absolute;inset:0;z-index:90;overflow:hidden;border-radius:inherit;pointer-events:auto;transition:opacity .6s}
 .c56 .al-layer.out{opacity:0}
+.c56 .al-layer.pre{pointer-events:none}
+.c56 .al-prel{position:absolute;inset:0;pointer-events:none}
+.c56 .al-prel svg{width:100%;height:100%;display:block}
+.c56 .al-shake{animation:alShake .38s ease-out}
+@keyframes alShake{0%{translate:0 0}20%{translate:-4px 2px}40%{translate:4px -2px}60%{translate:-3px 1px}80%{translate:2px -1px}100%{translate:0 0}}
+.c56 .al-fl{animation:alFl .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes alFl{from{transform:scale(1,1)}to{transform:scale(.82,1.28)}}
+.c56 .al-smk{animation:alSmk 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes alSmk{from{transform:translate(0,0) scale(.6);opacity:.6}to{transform:translate(6px,-46px) scale(2.2);opacity:0}}
+.c56 .al-dark{transition:opacity .3s}
 .c56 .al-scene{position:absolute;inset:0;width:100%;height:100%;display:block;animation:alIn .5s ease both}
 .c56 .al-tint{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(60,255,200,0) 40%,rgba(10,90,90,.35) 100%);mix-blend-mode:screen}
 .c56 .al-flash{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,rgba(120,255,225,.85),rgba(20,170,190,.75));animation:alFlash 1.8s steps(1,end) both}
@@ -9798,6 +9808,17 @@ const SFX = (function () {
     } catch (e) { /* no audio: the flash alone */ }
   }
   function alienStop() { if (!alienBus || !AC) return; const g = alienBus; alienBus = null; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0, AC.currentTime + .08); setTimeout(() => g.disconnect(), 300); } catch (e) { } }
+  // an explosion: a burst of falling, low-passed noise over a dropping low sine (the opening attack on the valley)
+  function boom() {
+    const A = ac(); if (!A) return;
+    try {
+      const n = Math.floor(A.sampleRate * .6), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+      const src = A.createBufferSource(), lp = A.createBiquadFilter(), g = A.createGain(), t = A.currentTime; src.buffer = buf;
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(110, t + .5);
+      g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .6); src.connect(lp); lp.connect(g); g.connect(A.destination); src.start(t); src.stop(t + .62);
+    } catch (e) { }
+    note(72, 0, .5, { type: 'sine', vol: .12, cut: 400, slide: .5 });
+  }
   function zap() { note(1600, 0, .25, { type: 'square', vol: .025, cut: 3000, slide: .25 }); }
   function scratch() {
     const A = ac(); if (!A) return;
@@ -9811,7 +9832,7 @@ const SFX = (function () {
   // every sound is a no-op unless this screen is the projector
   const S = { on: false };
   const gate = f => (...a) => { if (S.on) f(...a); };
-  return Object.assign(S, { siren: gate(siren), sting: gate(sting), call: gate(call), finish: gate(finish), alien: gate(alien), alienStop, zap: gate(zap), scratch: gate(scratch) });
+  return Object.assign(S, { siren: gate(siren), sting: gate(sting), call: gate(call), finish: gate(finish), alien: gate(alien), alienStop, zap: gate(zap), boom: gate(boom), scratch: gate(scratch) });
 })();
 
 // RUN THE YEARS: the whole class plays 30 years on the simulation engine. In this prototype every student is a
@@ -10925,18 +10946,27 @@ const EMERG = (function () {
 
 // THE ALIEN SURPRISE (Nov 30 2026, Ryan: "add a fun moment about halfway through the game ... between elections, but not too
 // close to the actual disaster ... a fake alien invasion"). Once a game the host's clock opens a short 'aliens' phase
-// (live.js picks the year). Every screen plays the same 21-second sequence from the phase's start time, so they stay in step:
-//   0.0 s  the screen flashes a greenish blue; eerie music starts (projector only, SFX.alien)
-//   1.8 s  flying saucers swoop in over a city skyline and fire beams at it; buildings burst and go dark
-//   5.2 s  a pop-up on every screen: what would you like to do? (five choices, ten seconds, nothing is sent or scored)
-//  15.2 s  everything vanishes with a record scratch: a huge "Just kidding."
-//  19.2 s  "Going back to the real game ▸", then the overlay fades and the host's clock returns the game to the same year.
+// (live.js picks the year). Every screen plays the same 23-second sequence from the phase's start time, so they stay in step:
+//   0.0 s  eerie music starts (projector only, SFX.alien); flying saucers fly in over the game's own valley and attack its
+//          city: beams, explosions, fires and smoke, the screen shaking, a green tint creeping in (Dec 2 2026, Ryan)
+//   4.6 s  the screen flashes a greenish blue
+//   6.4 s  full screen: saucers swoop over a city skyline and fire beams at it; buildings burst and go dark
+//   7.4 s  a pop-up on every screen: what would you like to do? (five choices, ten seconds, nothing is sent or scored)
+//  17.4 s  everything vanishes with a record scratch: a huge "Just kidding."
+//  21.4 s  "Going back to the real game ▸", then the overlay fades and the host's clock returns the game to the same year.
 'use strict';
 const ALIENS = (function () {
-  const TOTAL = 21000, T_ATTACK = 1800, T_POP = 5200, T_JOKE = 15200, T_BACK = 19200;
+  const T_PRE = 4600, T_ATTACK = T_PRE + 1800, T_POP = T_PRE + 2800, T_JOKE = T_POP + 10000, T_BACK = T_JOKE + 4000, TOTAL = T_BACK + 1800;
+  // the valley's city (valley.js): [x, width, height, depth, base] of each building, back row then front row
+  const VCITY = [[652, 26, 92, 10, 540], [690, 22, 120, 9, 540], [724, 30, 150, 11, 540], [770, 24, 108, 9, 540], [806, 28, 132, 10, 540], [846, 22, 88, 8, 540],
+    [640, 30, 54, 10, 552], [676, 26, 70, 9, 552], [708, 34, 46, 10, 552], [748, 28, 82, 10, 552], [782, 22, 40, 8, 552], [810, 30, 62, 10, 552], [846, 26, 50, 9, 552], [878, 22, 36, 8, 552]];
+  // some of its houses: the suburbs (two rows of 14, every third one) and the floodplain row; [x, ground y, scale]
+  const VHOUSE = [];
+  for (let row = 0; row < 2; row++) for (let i = row; i < 14; i += 3) VHOUSE.push([566 + i * 38 + row * 16, 664 + row * 32 - i * .8, 1.12]);
+  [[876, 630], [938, 632], [1000, 614]].forEach(([x, y]) => VHOUSE.push([x, y, .95]));
   const CHOICES = ['Nothing. Try to make friends with the aliens.', 'Put a tax on the number of aliens.', 'Subsidize the nice aliens.',
     'Put a cap-and-trade system in place for the number of aliens allowed to attack.', 'Ban alien attacks.'];
-  let el = null, raf = 0, t0 = 0, flags = {}, saucers = [], bldgs = [], svg = null, lastShot = 0;
+  let el = null, raf = 0, t0 = 0, flags = {}, saucers = [], bldgs = [], svg = null, lastShot = 0, pre = null, root0 = null;
   const NS = 'http://www.w3.org/2000/svg';
   const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -10986,23 +11016,118 @@ const ALIENS = (function () {
         enter: T_ATTACK + i * 260, from: Math.random() < .5 ? -260 : 1860, x: 0, y: 0, fireUntil: 0, target: null });
     }
   }
-  function boom(b) {
-    const g = mk('g', { class: 'al-boom' }, svg.querySelector('[data-al-fx]'));
-    mk('circle', { cx: b.x, cy: b.top + 10, r: 70, fill: 'url(#alBoom)' }, g);
-    mk('circle', { cx: b.x, cy: b.top + 10, r: 30, fill: 'none', stroke: '#fff6c8', 'stroke-width': 4, class: 'al-ring' }, g);
-    for (let k = 0; k < 7; k++) { const a = rnd(0, 6.28), d = rnd(40, 110); mk('rect', { x: b.x, y: b.top, width: rnd(4, 9), height: rnd(4, 9), fill: '#ffb347', class: 'al-deb', style: `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30}px` }, g); }
+  function burst(parent, x, y, k) {
+    const g = mk('g', { class: 'al-boom' }, parent);
+    mk('circle', { cx: x, cy: y, r: 70 * k, fill: 'url(#alBoom)' }, g);
+    mk('circle', { cx: x, cy: y, r: 30 * k, fill: 'none', stroke: '#fff6c8', 'stroke-width': 4 * k, class: 'al-ring' }, g);
+    for (let j = 0; j < 7; j++) { const a = rnd(0, 6.28), d = rnd(40, 110) * k; mk('rect', { x, y: y - 10 * k, width: rnd(4, 9) * k, height: rnd(4, 9) * k, fill: '#ffb347', class: 'al-deb', style: `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30 * k}px` }, g); }
     setTimeout(() => g.remove(), 1400);
+  }
+  function boom(b) {
+    burst(svg.querySelector('[data-al-fx]'), b.x, b.top + 10, 1);
     b.hit++; const w = b.g.querySelector('.al-win'); if (w) w.style.opacity = Math.max(0, 1 - b.hit * .5);
     b.g.querySelector('rect').setAttribute('fill', b.hit > 1 ? '#1d1410' : '#16201f');
+  }
+  // ── the opening: saucers over the game's own valley (or, on a screen without it, over whatever is showing) ──
+  function preStart() {
+    const vs = [...root0.querySelectorAll('.v-svg')].find(v => { const b = v.getBoundingClientRect(); return b.width > 200 && b.height > 100; });
+    let host, targets, fx;
+    if (vs) {
+      host = mk('g', { class: 'al-pre', 'clip-path': 'url(#vInner)' }, vs);
+      targets = VCITY.map(([x, w, h, d, base]) => ({ x: x + w / 2, top: base - h, w: w + d, h, x0: x, hit: 0 }))
+        .concat(VHOUSE.map(([x, y, k]) => ({ x: x + 9 * k, top: y - 21.5 * k, w: 30 * k, h: 21.5 * k, x0: x, hit: 0, small: 1 })))
+        .concat([[300, 612], [420, 628], [520, 604], [1556, 476]].map(([x, y]) => ({ x, top: y, w: 26, h: 0, ground: 1, hit: 0 })));
+    } else {
+      const d = document.createElement('div'); d.className = 'al-prel'; el.appendChild(d);
+      const s2 = document.createElementNS(NS, 'svg'); s2.setAttribute('viewBox', '0 0 1600 800'); s2.setAttribute('preserveAspectRatio', 'xMidYMid slice'); d.appendChild(s2);
+      host = mk('g', {}, s2);
+      targets = Array.from({ length: 9 }, (_, i) => ({ x: 130 + i * 168 + rnd(-30, 30), top: rnd(640, 740), w: 40, h: 0, ground: 1, hit: 0 }));
+    }
+    host.insertAdjacentHTML('beforeend', defs());
+    const tint = mk('rect', { x: 0, y: 0, width: 1600, height: 800, fill: '#063a3a', opacity: 0, style: 'mix-blend-mode:multiply' }, host);
+    const dmg = mk('g', {}, host), ufo = mk('g', {}, host); fx = mk('g', {}, host);
+    const ss = [];
+    for (let i = 0; i < 6; i++) {
+      const s = rnd(.62, .86), node = mk('g', {}, ufo);
+      const beam = mk('polygon', { points: '0,0', fill: 'url(#alBeam)', class: 'al-beam', opacity: 0 }, node);
+      mk('use', { href: '#alUFO', x: -90 * s, y: -60 * s, width: 180 * s, height: 110 * s, class: 'al-u' }, node);
+      ss.push({ node, beam, s, cx: i < 4 ? rnd(560, 1020) : rnd(380, 1300), cy: rnd(140, 340), ax: rnd(110, 280), ay: rnd(20, 60), w: rnd(.55, .95) * (i % 2 ? -1 : 1), ph: rnd(0, 6.28),
+        enter: 150 + i * 330, from: i % 2 ? -200 : 1800, x: -999, y: -999, fireUntil: 0, target: null });
+    }
+    pre = { vs, host, targets, dmg, fx, tint, ss, last: 0 };
+  }
+  function preHit(T) {
+    burst(pre.fx, T.x, T.top + 4, T.ground ? .6 : T.small ? .65 : .85);
+    T.hit++;
+    if (pre.vs) { pre.vs.classList.remove('al-shake'); void pre.vs.getBoundingClientRect(); pre.vs.classList.add('al-shake'); }
+    if (typeof SFX !== 'undefined' && SFX.boom) SFX.boom();
+    if (T.ground) { if (T.hit === 1) mk('ellipse', { cx: T.x, cy: T.top + 2, rx: 22, ry: 6, fill: '#1d140e', opacity: .75 }, pre.dmg); }
+    else {
+      if (!T.dark) T.dark = mk('rect', { x: T.x0, y: T.top - 4, width: T.w, height: T.h + 4, fill: '#1a120c', opacity: 0, class: 'al-dark' }, pre.dmg);
+      T.dark.setAttribute('opacity', Math.min(.72, .38 * T.hit));
+    }
+    if (T.hit === 1) {   // a fire and a column of smoke that keep going
+      const f = mk('g', { class: 'al-fire', transform: `translate(${T.x},${T.top + 2})` }, pre.dmg);
+      for (let j = 0; j < 3; j++) mk('circle', { cx: rnd(-6, 6), cy: -6, r: 7 + j * 2, fill: '#5a5550', opacity: .55, class: 'al-smk', style: `animation-delay:${j * 520}ms` }, f);
+      mk('path', { d: 'M-9,0 C-9,-9 -4,-12 -3,-20 C2,-13 9,-10 9,0 Z', fill: '#ff8a2a', class: 'al-fl' }, f);
+      mk('path', { d: 'M-5,0 C-5,-6 -2,-8 -1,-13 C3,-8 5,-6 5,0 Z', fill: '#ffe08a', class: 'al-fl', style: 'animation-delay:-.2s' }, f);
+    }
+  }
+  function preFrame(t) {
+    const tt = t / 1000;
+    pre.tint.setAttribute('opacity', (Math.min(1, t / T_PRE) * .32).toFixed(3));
+    pre.ss.forEach(S => {
+      if (t < S.enter) return;
+      let x = S.cx + S.ax * Math.sin(S.w * tt + S.ph), y = S.cy + S.ay * Math.sin(2 * S.w * tt + S.ph * .7);
+      if (t < S.enter + 1100) { const k = Math.max(0, Math.min(1, (t - S.enter) / 1100)), e = 1 - Math.pow(1 - k, 3); x = S.from + (x - S.from) * e; y = -100 + (y + 100) * e; }
+      const tilt = Math.cos(S.w * tt + S.ph) * S.w * 14;
+      S.x = x; S.y = y;
+      S.node.querySelector('.al-u').setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${tilt.toFixed(1)})`);
+      if (S.fireUntil > t && S.target) {
+        const T = S.target, hw = Math.max(10, T.w / 2 + 4);
+        S.beam.setAttribute('points', `${x - 12 * S.s},${y + 16 * S.s} ${x + 12 * S.s},${y + 16 * S.s} ${T.x + hw},${T.top} ${T.x - hw},${T.top}`);
+        S.beam.setAttribute('opacity', (.6 + Math.random() * .4).toFixed(2));
+      } else if (S.target) { preHit(S.target); S.target = null; S.beam.setAttribute('opacity', 0); }
+    });
+    // shots come faster as the attack builds
+    const gap = 330 - 210 * Math.min(1, t / T_PRE);
+    if (t > 800 && t - pre.last > gap) {
+      const free = pre.ss.filter(S => !S.target && t > S.enter + 1100);
+      if (free.length) {
+        pre.last = t;
+        const S = free[Math.floor(Math.random() * free.length)];
+        const near = pre.targets.filter(T => Math.abs(T.x - S.x) < 300);
+        const pool = near.length ? near : pre.targets, T = pool[Math.floor(Math.random() * pool.length)];
+        S.target = T; S.fireUntil = t + 460; if (typeof SFX !== 'undefined' && SFX.zap) SFX.zap();
+      }
+    }
+  }
+  function preEnd() {
+    if (!pre) return;
+    pre.host.remove(); const d = el && el.querySelector('.al-prel'); if (d) d.remove();
+    if (pre.vs) pre.vs.classList.remove('al-shake');
+    pre = null;
+  }
+  // ── the full-screen attack: the flash, then the skyline scene ──
+  function invade(t) {
+    flags.inv = 1;
+    el.classList.remove('pre');
+    el.insertAdjacentHTML('beforeend', `<div class="al-tint"></div><svg class="al-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${defs()}
+      <rect width="1600" height="900" fill="url(#alSky)"/>${Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 233) % 1600}" cy="${(i * 97) % 520}" r="${i % 5 ? 1 : 1.8}" fill="#d9fff4" opacity="${.3 + (i % 4) * .15}"/>`).join('')}
+      <g data-al-city></g><g data-al-ufo></g><g data-al-fx></g></svg>${t < T_ATTACK ? '<div class="al-flash"></div>' : ''}`);
+    svg = el.querySelector('.al-scene');
+    city(svg.querySelector('[data-al-city]')); makeSaucers(svg.querySelector('[data-al-ufo]'));
   }
   function frame() {
     if (!el) return;
     const t = Date.now() - t0;
     if (t >= TOTAL) { close(); return; }
+    if (pre) { if (t < T_ATTACK) preFrame(t); else preEnd(); }
+    if (t >= T_PRE && !flags.inv) invade(t);
     if (t >= T_JOKE && !flags.joke) joke();
     if (t >= T_BACK && !flags.back) back();
     if (t >= T_POP && t < T_JOKE && !flags.pop) popup(T_JOKE - t);
-    if (t < T_JOKE) {
+    if (t < T_JOKE && flags.inv) {
       const tt = t / 1000;
       saucers.forEach(S => {
         let x = S.cx + S.ax * Math.sin(S.w * tt + S.ph), y = S.cy + S.ay * Math.sin(2 * S.w * tt + S.ph * .7);
@@ -11049,18 +11174,14 @@ const ALIENS = (function () {
     if (el && el.isConnected) return;
     t0 = start || Date.now(); flags = {}; lastShot = 0;
     const t = Date.now() - t0; if (t >= TOTAL) return;
-    el = document.createElement('div'); el.className = 'al-layer';
-    el.innerHTML = `<div class="al-tint"></div><svg class="al-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${defs()}
-      <rect width="1600" height="900" fill="url(#alSky)"/>${Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 233) % 1600}" cy="${(i * 97) % 520}" r="${i % 5 ? 1 : 1.8}" fill="#d9fff4" opacity="${.3 + (i % 4) * .15}"/>`).join('')}
-      <g data-al-city></g><g data-al-ufo></g><g data-al-fx></g></svg>${t < T_ATTACK ? '<div class="al-flash"></div>' : ''}`;
+    el = document.createElement('div'); el.className = 'al-layer pre'; root0 = root;
     root.appendChild(el);
-    svg = el.querySelector('.al-scene');
-    city(svg.querySelector('[data-al-city]')); makeSaucers(svg.querySelector('[data-al-ufo]'));
+    if (t < T_PRE) preStart(); else invade(t);
     if (t < 2000 && typeof SFX !== 'undefined' && SFX.alien) SFX.alien(T_JOKE - t);
     if (t >= T_JOKE) { joke(); if (t >= T_BACK) back(); }
     cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   }
-  function close() { cancelAnimationFrame(raf); raf = 0; if (typeof SFX !== 'undefined' && SFX.alienStop) SFX.alienStop(); if (el) { const e = el; el = null; e.classList.add('out'); setTimeout(() => e.remove(), 700); } }
+  function close() { cancelAnimationFrame(raf); raf = 0; preEnd(); if (typeof SFX !== 'undefined' && SFX.alienStop) SFX.alienStop(); if (el) { const e = el; el = null; e.classList.add('out'); setTimeout(() => e.remove(), 700); } }
   const isOpen = () => !!(el && el.isConnected);
   return { play, close, isOpen, TOTAL };
 })();
