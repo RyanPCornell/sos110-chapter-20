@@ -1422,7 +1422,8 @@ img.bleed{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 .c56 .al-joke span{font:800 clamp(1rem,2vw,1.6rem) 'Inter',sans-serif;letter-spacing:.08em;color:#9fe9d2;opacity:0;transition:opacity .5s}
 .c56 .al-joke span.on{opacity:1}
 .c56 .ar-btn{position:absolute;right:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:.45rem;padding:.45rem .8rem;border-radius:999px;border:0;cursor:pointer;
-  background:#1b2640;color:#fcfaf5;font:800 .74rem 'Inter',sans-serif;letter-spacing:.04em;box-shadow:0 8px 18px rgba(20,28,48,.35)}
+  background:#1b2640;color:#fcfaf5;font:800 .74rem 'Inter',sans-serif;letter-spacing:.04em;box-shadow:0 8px 18px rgba(20,28,48,.35);max-width:min(340px,70%);text-align:left;line-height:1.3}
+.c56 .ar-btn i{flex:none}
 .c56 .ar-btn i{width:14px;height:10px;border-radius:5px;background:#e9eef2;position:relative}
 .c56 .ar-btn i::after{content:'';position:absolute;right:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#3fbf7a}
 .c56 .ar-btn[hidden]{display:none}
@@ -8814,11 +8815,11 @@ const SIM = (function () {
     if (kind === 'suv') b = `<path d="M-70,0 V-40 Q-68,-48 -58,-48 L22,-48 L44,-26 Q66,-24 70,-14 V0 Z" fill="${col}" stroke="${INK}" stroke-width="1.2"/><path d="M-56,-42 h30 v16 h-30 Z M-20,-42 h34 l16,16 h-50 Z" fill="#cfe0ea" stroke="${INK}" stroke-width=".8"/>`;
     else b = `<path d="M-70,0 V-22 Q-64,-32 -40,-34 L-22,-54 Q0,-60 26,-54 L44,-34 Q66,-32 72,-20 V0 Z" fill="${col}" stroke="${INK}" stroke-width="1.2"/><path d="M-16,-50 h32 l12,16 h-56 Z" fill="#cfe0ea" stroke="${INK}" stroke-width=".8"/>`;
     let extra = '';
-    if (kind === 'ev') extra = `<circle cx="0" cy="-17" r="9" fill="#2f8f5a"/><path d="M2,-25 L-4,-16 L1,-16 L-1,-9 L6,-19 L1,-19 Z" fill="#fff"/><path d="M-70,-20 C-110,-20 -120,-60 -150,-90" stroke="#2b2b2b" stroke-width="3" fill="none"/>`;
+    if (kind === 'ev') extra = `<circle cx="0" cy="-17" r="9" fill="#2f8f5a"/><path d="M2,-25 L-4,-16 L1,-16 L-1,-9 L6,-19 L1,-19 Z" fill="#fff"/><path d="M-150,-52 C-151,-14 -126,6 -104,4 C-86,2 -80,-12 -76,-19" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-78" y="-25" width="9" height="8" rx="2" fill="#2b2b2b"/>`;
     if (kind === 'hyb') extra = `<text x="0" y="-12" class="h-tiny" text-anchor="middle" fill="#fff">HYBRID</text>`;
     if (tag) extra += `<text x="0" y="-62" class="h-tiny" text-anchor="middle" fill="#2f8f5a">${tag}</text>`;
     if (kind !== 'ev') extra += `<path d="M-70,-6 h-8" stroke="#555" stroke-width="3"/>`;
-    const charger = kind === 'ev' ? `<rect x="${x - 162}" y="404" width="18" height="30" rx="3" fill="#2f8f5a" stroke="${INK}" stroke-width=".8"/>` : '';
+    const charger = kind === 'ev' ? `<rect x="${x - 160}" y="404" width="19" height="30" rx="3" fill="#2f8f5a" stroke="${INK}" stroke-width=".8"/><rect x="${x - 156}" y="409" width="12" height="7" rx="1.5" fill="#cfe9d8"/><circle cx="${x - 150}" cy="426" r="2.4" fill="#cfe9d8"/><rect x="${x - 154}" y="433" width="8" height="5" rx="1.5" fill="#2b2b2b"/>` : '';
     return charger + `<g transform="translate(${x},${y - 12})">${b}${extra}<circle cx="-40" cy="0" r="13" fill="#2b2b2b"/><circle cx="42" cy="0" r="13" fill="#2b2b2b"/><circle cx="-40" cy="0" r="5" fill="#bbb"/><circle cx="42" cy="0" r="5" fill="#bbb"/></g>`;
   }
   function labels(s) {
@@ -10852,10 +10853,11 @@ const EMERG = (function () {
       <path d="M96 300 C98 236 128 214 180 210 C232 214 262 236 264 300 Z" fill="url(#spJk)"/>
       <path d="M160 212 L180 252 L200 212 Z" fill="#e9e4d8"/><path d="M174 222 L180 262 L186 222 Z" fill="#7a2f2a"/>
       <path d="M148 216 L172 262 L160 214 Z M212 216 L188 262 L200 214 Z" fill="#26313e"/>
+      <path d="M180,90 C142,90 127,120 129,158 C130,188 124,214 134,236 C144,246 160,242 167,228 L167,186 H193 L193,228 C200,242 216,246 226,236 C236,214 230,188 231,158 C233,120 218,90 180,90 Z" fill="#2a211c"/>
+      <path d="M138,170 C136,196 138,216 146,232 M222,170 C224,196 222,216 214,232" stroke="#3b2f27" stroke-width="2" fill="none" opacity=".7"/>
       <rect x="166" y="184" width="28" height="32" rx="10" fill="#a87556"/>
       <ellipse cx="180" cy="148" rx="40" ry="48" fill="url(#spSk)"/>
       <path d="M138 150 C132 104 158 86 184 88 C212 90 230 108 222 150 C220 128 210 116 196 112 C180 120 160 118 146 126 C142 134 140 142 138 150 Z" fill="#2a211c"/>
-      <ellipse cx="140" cy="154" rx="6" ry="10" fill="#a87556"/><ellipse cx="220" cy="154" rx="6" ry="10" fill="#a87556"/>
       <g fill="none" stroke="#1d1a18" stroke-width="2.4"><rect x="150" y="140" width="25" height="18" rx="6"/><rect x="185" y="140" width="25" height="18" rx="6"/><path d="M175 147 H185 M150 146 L141 144 M210 146 L219 144"/></g>
       <circle cx="163" cy="149" r="2.6" fill="#1d1a18"/><circle cx="197" cy="149" r="2.6" fill="#1d1a18"/>
       <path d="M156 135 Q163 131 171 134 M189 134 Q197 131 204 135" stroke="#2a211c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
@@ -11200,7 +11202,7 @@ const ARCADE = (function () {
   function allow(ok, r) {
     if (r && r !== root) { root = r; if (btn) btn.remove(); btn = null; }
     if (!root) return;
-    if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ar-btn'; btn.innerHTML = '<i></i>Play a game'; btn.onclick = () => win ? close() : open(); root.appendChild(btn); }
+    if (!btn) { btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ar-btn'; btn.innerHTML = '<i></i>Open your video game console and play a game.'; btn.onclick = () => win ? close() : open(); root.appendChild(btn); }
     btn.hidden = !ok;
     if (!ok && win) close();
   }
