@@ -4309,18 +4309,20 @@ if(!window.C17L){ window.C17L=(function(){
   /* the wrap-up: the cost of cleaner air, per factory, rulebook path against market path */
   function summary(){ var R1=doc.r1||{}, R2=doc.r2||{}, R3=doc.r3||{}, o='';
     o+=txt(600,46,'WRAP-UP','cg-tag')+txt(600,80,'What did cleaner air cost the class?','cg-h');
-    var X0=120, X1=640, Y0=140, Y1=440, pts={rule:[[0,0]],mkt:[[0,0]]}, info=[];
+    var X0=120, X1=640, Y0=150, Y1=392, pts={rule:[[0,0]],mkt:[[0,0]]}, info=[];
     if(R2.n){ pts.rule.push([2,R2.rule/R2.n]); pts.mkt.push([2,R2.mkt/R2.n]); info.push([2,R2]); }
     if(R3.n){ pts.rule.push([3,R3.rule/R3.n]); pts.mkt.push([3,R3.mkt/R3.n]); info.push([3,R3]); }
     var top=Math.max.apply(null,pts.rule.concat(pts.mkt).map(function(p){ return p[1]; }).concat([10]))*1.12, raw=top/4, mag=Math.pow(10,Math.floor(Math.log10(raw))),
-        step=[1,2,2.5,5,10].map(function(m){ return m*mag; }).filter(function(v){ return v>=raw; })[0], ymax=step*4;
+        step=[1,1.5,2,2.5,3,4,5,6,8,10].map(function(m){ return m*mag; }).filter(function(v){ return v>=raw; })[0], ymax=step*4;
     function X(t){ return X0+t/3*(X1-X0)*.76+(X1-X0)*.07; } function Y(v){ return Y1-v/ymax*(Y1-Y0); }
     o+='<g class="cg-fade"><rect x="60" y="110" width="620" height="420" rx="12" fill="#fffdf7" stroke="'+INK+'" stroke-opacity=".2"/>';
     o+=txt(370,134,'CLEANUP COST PER FACTORY','cg-k');
     for(var g=0;g<=4;g++){ var v=step*g; o+='<path d="M'+X0+','+Y(v).toFixed(1)+' H'+X1+'" stroke="'+INK+'" stroke-opacity=".1"/>'+txt(X0-8,Y(v)+4,$(v),'cg-k','end'); }
     o+='<path class="ink-l" d="M'+X0+','+Y1+' H'+X1+' M'+X0+','+Y0+' V'+Y1+'" stroke="'+INK+'" stroke-width="1.4" fill="none"/>';
-    [[0,'no rule','4 tons emitted'],[2,'half cut','2 tons emitted'],[3,'three-quarters cut','1 ton emitted']].forEach(function(t){ o+=txt(X(t[0]),Y1+22,t[1],'cg-k')+txt(X(t[0]),Y1+38,t[2],'cg-k2'); });
-    o+=txt((X0+X1)/2,Y1+62,'POLLUTION CUT PER FACTORY  →','cg-k');
+    /* Dec 2 2026 (Ryan): business as usual shown explicitly: no cleanup bill, but every ton stays in the air */
+    [[0,'business as usual','all 4 tons emitted',4],[2,'cut in half','2 tons emitted',2],[3,'cut three-quarters','1 ton emitted',1]].forEach(function(t){ var x=X(t[0]);
+      o+=cloud(x,Y1+38,.5+t[3]*.24,t[0]?'#a39d92':'#6f6a62')+txt(x,Y1+76,t[1],'cg-k',null,t[0]?null:INK)+txt(x,Y1+92,t[2],'cg-k2'); });
+    o+=txt((X0+X1)/2,Y1+116,'POLLUTION LEFT PER FACTORY  →','cg-k');
     function path(a){ return 'M'+a.map(function(p){ return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' L'); }
     o+='<path class="cg-draw" d="'+path(pts.rule)+'" fill="none" stroke="'+RED+'" stroke-width="4" stroke-linejoin="round" pathLength="100"/>';
     o+='<path class="cg-draw" style="animation-delay:.5s" d="'+path(pts.mkt)+'" fill="none" stroke="'+GRN+'" stroke-width="4" stroke-linejoin="round" pathLength="100"/>';
@@ -4329,8 +4331,12 @@ if(!window.C17L){ window.C17L=(function(){
         +'<circle cx="'+x+'" cy="'+yr+'" r="7" fill="'+RED+'" stroke="#fcfaf5" stroke-width="2"/><circle cx="'+x+'" cy="'+ym+'" r="7" fill="'+GRN+'" stroke="#fcfaf5" stroke-width="2"/>'
         +txt(x-14,yr-6,$(R.rule/R.n),'cg-k','end',RED)+txt(x+14,ym+5,$(R.mkt/R.n),'cg-k','start',GRN)+txt(x+14,ym+20,'permit '+$(R.p),'cg-k2','start',GRN)
         +(R.rule>R.mkt? '<rect x="'+(x-62)+'" y="'+((yr+ym)/2-12)+'" width="52" height="24" rx="12" fill="#eef3ee" stroke="'+GRN+'" stroke-width="1.4"/>'+txt(x-36,(yr+ym)/2+6,'−'+Math.round((R.rule-R.mkt)/R.rule*100)+'%','cg-cut') : '')+'</g>'; });
-    o+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="6" fill="'+INK+'"/>';
-    o+='<g transform="translate(140,160)"><path d="M0,0 h26" stroke="'+RED+'" stroke-width="4"/>'+txt(32,5,'Rulebook: every factory cuts the same','cg-k2','start')+'<path d="M0,20 h26" stroke="'+GRN+'" stroke-width="4"/>'+txt(32,25,'Cap-and-trade','cg-k2','start')+'</g></g>';
+    o+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="8" fill="#6f6a62" stroke="#fcfaf5" stroke-width="2"/>';
+    o+='<g class="cg-fade" style="animation-delay:.9s"><path d="M'+X(0)+','+(Y(0)-10)+' V244" stroke="#6f6a62" stroke-width="1.4" stroke-dasharray="3 3"/>'
+      +'<rect x="'+(X(0)-30)+'" y="166" width="200" height="78" rx="8" fill="#f1efea" stroke="#6f6a62" stroke-width="1.4"/>'
+      +txt(X(0)-18,186,'BUSINESS AS USUAL','cg-k','start',INK)+txt(X(0)-18,206,'$0 cleanup, but no ton is cut:','cg-k2','start')
+      +txt(X(0)-18,222,'all the pollution stays, and its','cg-k2','start')+txt(X(0)-18,238,'harm is paid by everyone else','cg-k2','start')+'</g>';
+    o+='<g transform="translate(400,160)"><path d="M0,0 h26" stroke="'+RED+'" stroke-width="4"/>'+txt(32,5,'Rulebook: every factory cuts the same','cg-k2','start')+'<path d="M0,20 h26" stroke="'+GRN+'" stroke-width="4"/>'+txt(32,25,'Cap-and-trade','cg-k2','start')+'</g></g>';
     // three lessons, from the class's own numbers
     function pctOf(R){ return R.rule? Math.round((R.rule-R.mkt)/R.rule*100) : 0; }
     var L1= R2.n? (pctOf(R2)>0? 'Same pollution, '+pctOf(R2)+'% cheaper'+(R3.n?' (round 3: '+pctOf(R3)+'%)':'')+'. The cheapest cleaners did the cleaning.' : 'This time the market did not save money: offers that missed true costs sent the cleanup to the wrong factories.') : 'No market round was played.';
