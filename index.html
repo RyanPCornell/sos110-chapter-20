@@ -3130,7 +3130,7 @@ body{background:#10172a;}
       <h2 class="heading">Upcoming Assignments</h2>
       <p class="an-sub">Here's what's on deck. Check Canvas for full instructions and submission links.</p>
     </div>
-    <div class="an-list"><div class="an-row"><span class="an-num">1</span><div class="an-main"><div class="an-name">InQuizitive: Chapter 20</div><div class="an-detail">Norton adaptive practice: Government.</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">2</span><div class="an-main"><div class="an-name">Final Project</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Last day of class</span></div></div></div>
+    <div class="an-list"><div class="an-row"><span class="an-num">1</span><div class="an-main"><div class="an-name">InQuizitive: Chapter 20</div><div class="an-detail">Norton adaptive practice: Government.</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">2</span><div class="an-main"><div class="an-name">Final Project</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Last day of class</span></div></div><div class="an-row"><span class="an-num">3</span><div class="an-main"><div class="an-name">Final Project Reflection</div></div></div><div class="an-row"><span class="an-num">4</span><div class="an-main"><div class="an-name">Short Survey #2</div></div></div></div>
     
     <div class="an-att" data-at-bar hidden><button class="an-att-btn" type="button" data-at-open>Attendance</button><select class="an-att-sel" data-at-section aria-label="Class section"><option value="MWF0905">MWF 9:05 am</option><option value="MWF1220">MWF 12:20 pm</option><option value="TTH1200">TTh 12:00 pm</option></select><button class="an-att-btn go" type="button" data-at-finalize hidden>Submit Attendance</button><button class="an-att-cancel" type="button" data-at-cancel hidden>Cancel</button><button class="an-att-cancel" type="button" data-at-clear hidden>Clear last roll call</button><span class="an-att-status" data-at-status></span></div>
   </div>
@@ -11649,7 +11649,8 @@ window.FIN56 = function (K) {
   const visible = () => slide.classList.contains('active') || !slide.classList.contains('slide');
 
   // round lengths (seconds) and the years' pace
-  const SECS = { react: 60, elect: 60, revote: 60, mid: 60, emerg: 60, decide: 30 };   // Nov 25 2026 (Ryan): every round after the build is one minute; decisions between rounds 30 s
+  const SECS = { react0: 30, react: 60, elect: 60, revote: 60, mid: 60, emerg: 60, decide: 30 };   // Dec 3 2026 (Ryan): the reaction round right after the FIRST laws is 30 s
+    // Nov 25 2026 (Ryan): every round after the build is one minute; decisions between rounds 30 s
   let backend = null, HOST = false, state = {}, unsub = null, subMode = '';
   // only one projector copy runs the clock: whoever opened the lobby (or took over). Others can still press buttons.
   const HOSTID = (() => { try { let v = sessionStorage.getItem('c56-host'); if (!v) { v = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('c56-host', v); } return v; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
@@ -11785,7 +11786,7 @@ window.FIN56 = function (K) {
   }
   // the overlay buttons on the projector
   const go = {
-    laws: () => setPhase('react', SECS.react, {}),
+    laws: () => setPhase('react', win() ? SECS.react : SECS.react0, {}),
     reacted: () => setPhase('run', pace(), { yr: 10 * win() }),
     elected: () => setPhase('revote', SECS.revote, {}),       // Nov 30 2026: the government always meets after an election
     midlaws: () => { const m = cMemo.C && cMemo.C.logs['mid' + (win() + 1)]; setPhase(m && m.market ? 'midtrade' : 'midreact', null, {}); },
