@@ -3130,7 +3130,7 @@ body{background:#10172a;}
       <h2 class="heading">Upcoming Assignments</h2>
       <p class="an-sub">Here's what's on deck. Check Canvas for full instructions and submission links.</p>
     </div>
-    <div class="an-list"><div class="an-row"><span class="an-num">1</span><div class="an-main"><div class="an-name">InQuizitive: Chapter 20</div><div class="an-detail">Norton adaptive practice: Government.</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">2</span><div class="an-main"><div class="an-name">Final Project</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">3</span><div class="an-main"><div class="an-name">Final Project Reflection</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">4</span><div class="an-main"><div class="an-name">Short Survey #2</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div></div>
+    <div class="an-list"><div class="an-row"><span class="an-num">1</span><div class="an-main"><div class="an-name">InQuizitive: Chapter 20</div><div class="an-detail">Norton adaptive practice: Government.</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">2</span><div class="an-main"><div class="an-name">Final Project</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">3</span><div class="an-main"><div class="an-name">Final Project Reflection</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">4</span><div class="an-main"><div class="an-name">Short Survey #2</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div><div class="an-row"><span class="an-num">5</span><div class="an-main"><div class="an-name">Module 7: Indigenous Sustainability Canvas Quiz</div></div><div class="an-due"><span class="an-due-lbl">Due</span><span class="an-due-val">Sunday</span></div></div></div>
     
     <div class="an-att" data-at-bar hidden><button class="an-att-btn" type="button" data-at-open>Attendance</button><select class="an-att-sel" data-at-section aria-label="Class section"><option value="MWF0905">MWF 9:05 am</option><option value="MWF1220">MWF 12:20 pm</option><option value="TTH1200">TTh 12:00 pm</option></select><button class="an-att-btn go" type="button" data-at-finalize hidden>Submit Attendance</button><button class="an-att-cancel" type="button" data-at-cancel hidden>Cancel</button><button class="an-att-cancel" type="button" data-at-clear hidden>Clear last roll call</button><span class="an-att-status" data-at-status></span></div>
   </div>
@@ -7473,16 +7473,20 @@ const SIM = (function () {
     store: { all: 'Cold storage to cut food loss', d: () => 'Sell about 4% more of what you grow. $4M now, $1M a year.', c: () => 4 },
   };
   const hh = (...ks) => ks.map(k => ['h', k]), bz = (...ks) => ks.map(k => ['b', k]);
+  // Dec 3 2026 (Ryan): fewer between-round problems. Two remain (year 8 fuel prices, year 17 heat wave); the air-quality
+  // alert (year 3) and food prices (year 23) are parked in DECIDE_OFF (unused) and can be moved back.
   const DECIDE = [
-    { id: 'air', n: 3, kicker: 'Air-quality alert', title: 'A week of unhealthy air',
-      real: 'Ozone forms when tailpipe and smokestack gases cook in strong sun and heat (U.S. EPA). Electricity from coal causes about 24.6 deaths per terawatt-hour from air pollution and accidents, gas about 2.8, wind about 0.035 and solar about 0.019 (Our World in Data, from Markandya & Wilkinson 2007 and Sovacool et al. 2016).',
-      opts: a => a.kind === 'hh' ? hh('ebike', 'purifier') : bz('maint', 'trees') },
     { id: 'gas', n: 8, kicker: 'Energy prices', title: 'Fuel prices spike',
       real: 'In June 2022 the U.S. average price of regular gasoline passed $5 a gallon for the first time (U.S. Energy Information Administration).',
       opts: a => a.kind === 'hh' ? hh('smart', 'csolar') : bz('eff') },
     { id: 'heat', n: 17, kicker: 'Breaking news', title: 'The longest heat wave on record',
       real: 'In July 2023, Phoenix hit 110°F or hotter 31 days in a row, a record (National Weather Service). Maricopa County counted 645 heat deaths that year.',
       opts: a => a.kind === 'hh' ? hh('roof', 'trees') : bz('heat') },
+  ];
+  const DECIDE_OFF = [
+    { id: 'air', n: 3, kicker: 'Air-quality alert', title: 'A week of unhealthy air',
+      real: 'Ozone forms when tailpipe and smokestack gases cook in strong sun and heat (U.S. EPA). Electricity from coal causes about 24.6 deaths per terawatt-hour from air pollution and accidents, gas about 2.8, wind about 0.035 and solar about 0.019 (Our World in Data, from Markandya & Wilkinson 2007 and Sovacool et al. 2016).',
+      opts: a => a.kind === 'hh' ? hh('ebike', 'purifier') : bz('maint', 'trees') },
     { id: 'food', n: 23, kicker: 'Groceries', title: 'Food prices jump',
       real: 'In 2022, U.S. food-at-home prices rose 11.4%, the fastest in decades (USDA Economic Research Service). USDA estimates that 30 to 40 percent of the U.S. food supply is wasted.',
       opts: a => a.kind === 'hh' ? hh('waste', 'garden') : a.sec === 'farm' ? bz(MEAT_PRODS[a.prod] ? 'feed' : 'store', 'trees') : bz('trees', 'eff') },
